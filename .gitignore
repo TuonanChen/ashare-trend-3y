@@ -1,0 +1,12 @@
+/cache/
+/site/
+__pycache__/
+*.py[cod]
+*.tmp
+*.csv
+*.zip
+*.url
+.env
+.env.*
+.DS_Store
+Thumbs.db
