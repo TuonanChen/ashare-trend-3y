@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111317">
+<meta name="description" content="沪深北 A 股选股台。归母净利润连续三个年度同比增长，分别按日月均线多头排列、逐条上升筛选。">
+<title>A股选股台 · 股票池与多周期行情</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff8a36'/%3E%3Cpath d='M8 16v9m8-15v15m8-20v20' stroke='%23121316' stroke-width='4'/%3E%3C/svg%3E">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14.7 2M4.3 14A8 8 0 0 0 19 16"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.94 6.04 6.65.94-4.81 4.69 1.14 6.62L12 17.68l-5.92 3.11 1.14-6.62-4.81-4.69 6.65-.94Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.8"/><path d="m15.7 15.7 5 5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5 9.5-10"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-reduce" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7Z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4H5v12h1"/></symbol>
+</defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 30 30" width="25" height="25" aria-hidden="true"><rect width="30" height="30" rx="4" fill="#ff7217"/><path stroke="white" stroke-width="1.5" d="M7 14v12M15 8v17M23 3v15"/><path stroke="white" stroke-width="4" d="M7 17v6M15 12v10M23 6v9"/></svg>
+    A股选股台
+  </div>
+  <div class="stamp"><time id="marketDate"></time><span id="marketState"></span></div>
+  <span id="report"></span>
+  <div class="space"></div>
+  <label id="finder"><svg class="icon"><use href="#i-search"/></svg><input id="query" type="search" placeholder="名称 / 代码" aria-label="搜索股票名称或代码" autocomplete="off"></label>
+  <button id="copy" aria-label="复制股票代码" title="复制股票代码"><svg class="icon"><use href="#i-copy"/></svg><span>复制代码</span></button>
+  <button id="csv" aria-label="导出" title="导出 CSV"><svg class="icon"><use href="#i-download"/></svg><span>导出</span></button>
+  <button id="about" aria-label="筛选说明"><svg class="icon"><use href="#i-info"/></svg><span>筛选说明</span></button>
+  <button class="primary" id="update" disabled><svg class="icon"><use href="#i-refresh"/></svg><span>更新筛选</span></button>
+</header>
+<div id="progress" role="status" hidden></div>
+<main id="workspace">
+  <section class="list" aria-label="股票池">
+    <div id="book">
+      <table id="pool" aria-label="入选股票行情">
+        <thead><tr id="columns">
+          <th class="idx">序</th>
+          <th class="code"><button data-sort="code">代码</button></th>
+          <th class="name"><button data-sort="name">名称</button></th>
+          <th><button data-sort="price">最新</button></th>
+          <th><button data-sort="change">涨幅%</button></th>
+          <th><button data-sort="delta">涨跌</button></th>
+          <th title="成交量（手）"><button data-sort="volume">总量</button></th>
+          <th title="成交额（元）"><button data-sort="amount">金额</button></th>
+          <th><button data-sort="turnover">换手%</button></th>
+          <th><button data-sort="bid">买入价</button></th>
+          <th><button data-sort="ask">卖出价</button></th>
+          <th title="最后一分钟的成交量（手）"><button data-sort="minuteVolume">分钟量</button></th>
+          <th title="最近五个交易分钟的价格涨幅"><button data-sort="speed">5分涨幅%</button></th>
+          <th><button data-sort="open">今开</button></th>
+          <th><button data-sort="high">最高</button></th>
+          <th><button data-sort="low">最低</button></th>
+          <th><button data-sort="prev">昨收</button></th>
+          <th><button data-sort="profit">归母净利润</button></th>
+          <th><button data-sort="growth">同比增长%</button></th>
+          <th><button data-sort="industry">行业</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" role="status">正在核对年报和行情…</div>
+    </div>
+    <footer>
+      <nav class="modes" aria-label="股票池切换">
+        <button id="orderMode" aria-pressed="true" aria-label="多头排列">多头排列 <span id="orderCount"></span></button>
+        <button id="riseMode" aria-pressed="false" aria-label="逐条上升">逐条上升 <span id="riseCount"></span></button>
+        <button id="favTab" aria-pressed="false">我的自选<span id="favCount"></span></button>
+      </nav>
+      <div class="space"></div>
+      <span id="scope"></span><button id="detailRule" title="查看筛选条件"><span id="listTitle">股票池</span><strong id="count"></strong>只</button>
+    </footer>
+  </section>
+  <div id="split" role="separator" aria-label="调整股票池与图表宽度" aria-orientation="vertical" tabindex="0" aria-valuenow="64" aria-valuemin="40" aria-valuemax="80" title="拖动调整宽度，双击恢复"><i></i></div>
+  <section class="detail" id="detail" aria-label="个股详情" hidden>
+    <div id="headline">
+      <button id="back" class="phone" aria-label="返回列表"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="name"></h2><span id="ticker"></span><button id="fav"></button>
+      <div class="quote"><strong id="price"></strong><span id="pct"></span></div>
+      <div class="space"></div>
+      <button id="financeBtn" aria-label="查看年报">年报</button>
+      <button id="expand" aria-label="查看个股大图" title="查看个股大图"><svg class="icon"><use href="#i-expand"/></svg></button>
+    </div>
+    <section class="intra" aria-label="分时与量能">
+      <div class="subHead"><strong>分时</strong><span id="tickAt"></span><span id="minutePrice"></span><span id="average"></span><span id="sector"></span></div>
+      <div class="timePlot">
+        <canvas id="timeCanvas" tabindex="0" aria-label="当日分时白线、均价黄线与每分钟成交量"></canvas>
+        <div id="minuteTip" class="tip" hidden></div>
+        <div id="noMinute" hidden>该交易日暂无分时数据</div>
+      </div>
+    </section>
+    <section class="kchart" aria-label="K线与成交量">
+      <div class="chartTools">
+        <div class="period"><button id="day" aria-pressed="true">日K</button><button id="month" aria-pressed="false">月K</button></div>
+        <span class="basis">前复权</span>
+        <button id="compare">均线对比</button>
+        <div class="space"></div>
+        <div class="zoom">
+          <button id="less" aria-label="缩小K线"><svg class="icon"><use href="#i-minus"/></svg></button>
+          <button id="more" aria-label="放大K线"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button id="reset">最新</button>
+        </div>
+      </div>
+      <div id="legend"></div>
+      <div class="plot">
+        <canvas id="candles" tabindex="0" aria-label="前复权K线与成交量，可拖动和缩放，移动鼠标或触摸查询价格"></canvas>
+        <div id="priceTip" class="tip" hidden></div>
+      </div>
+    </section>
+    <div class="browse"><button id="prev">上一只</button><span id="index"></span><button id="next">下一只</button></div>
+  </section>
+  <div class="empty detail" id="blank" hidden>选择股票查看分时和日 K</div>
+</main>
+<section id="stockPage" aria-label="个股行情" hidden>
+  <div id="terminal">
+    <div id="stockBar">
+      <button id="toPool" title="返回股票池 (Esc)"><svg class="icon"><use href="#i-close"/></svg>股票池</button>
+      <span class="stockIdentity"><b id="sName"></b> <span id="sCode"></span></span>
+      <span id="sSector"></span>
+      <span id="sTrade"></span>
+      <div class="space"></div>
+      <button id="sPrev">上一只</button><button id="sNext">下一只</button>
+      <button id="sStar" aria-label="加入自选"><svg class="icon"><use href="#i-star"/></svg></button>
+      <button id="sFinance">年报</button>
+      <button id="sCompare">均线对比</button>
+      <button id="showBook" aria-pressed="true" aria-controls="quoteSide">盘口</button>
+    </div>
+    <div class="toolStrip">
+      <nav id="periodTabs" aria-label="行情周期"></nav>
+      <div class="space"></div>
+      <div id="viewOptions">
+        <button id="sMA" aria-pressed="true">均线</button>
+        <button id="sMACD" aria-pressed="true">MACD</button>
+        <button id="sZoomOut" aria-label="缩小K线图"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <button id="sZoomIn" aria-label="放大K线图"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button id="sReset">最新</button>
+      </div>
+    </div>
+    <div id="stockLegend"></div>
+    <div id="marketCanvas">
+      <canvas id="sPlot" tabindex="0" aria-label="个股分时及K线图，下方显示成交量及MACD，左右方向键查询数据"></canvas>
+      <div id="sTip" class="tip" hidden></div>
+      <div id="sMissing" hidden><span role="status"></span><button id="sRetry">重新加载</button></div>
+    </div>
+    <div id="chartStatus"><span id="sBasis"></span><span class="space"></span><span id="sHint"></span><span id="sIndex"></span></div>
+  </div>
+  <aside id="quoteSide" aria-label="五档盘口及个股数据">
+    <div id="sHeadline"></div>
+    <div id="sBook"></div>
+    <div id="sStats"></div>
+    <div id="sFund"></div>
+    <div id="sSource">腾讯证券 · 行情可能有延迟</div>
+  </aside>
+</section>
+<dialog id="finance" aria-labelledby="profitTitle">
+  <div class="guideHead"><h2 id="profitTitle">年度财报</h2><button id="closeFinance" aria-label="关闭年报"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div class="fundHead">
+    <h3>归母净利润<span>（万元）</span></h3>
+    <div class="space"></div>
+    <span id="lastYear"></span><strong id="lastAmount"></strong><span id="lastGrowth"></span>
+  </div>
+  <div class="bars"><canvas id="profitChart" tabindex="0" aria-label="历年归母净利润柱状图，可用左右键查看各年金额"></canvas><div class="tip" id="barTip" hidden></div></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="guideHead"><h2 id="guideTitle">筛选说明</h2><button id="shut" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div id="guideText"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="snapshot" type="application/octet-stream">@@DATA@@</script>
+<script>
+@@JS@@
+</script>
+</body></html>
